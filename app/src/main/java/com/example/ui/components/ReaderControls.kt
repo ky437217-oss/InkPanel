@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -76,13 +78,10 @@ fun ReaderTopHud(
     timerText: String,
     isSpeaking: Boolean,
     isGuidedMode: Boolean,
-    isVerticalMode: Boolean,
     isBookmarked: Boolean,
     onBack: () -> Unit,
     onToggleTts: () -> Unit,
-    onOpenQuiz: () -> Unit,
     onToggleGuided: () -> Unit,
-    onToggleMode: () -> Unit,
     onToggleBookmark: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -107,11 +106,15 @@ fun ReaderTopHud(
                     tint = Color.White
                 )
             }
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 4.dp)
+            ) {
                 Text(
                     text = comicTitle,
                     fontFamily = PlusJakartaSansFamily,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     maxLines = 1,
@@ -147,28 +150,6 @@ fun ReaderTopHud(
                 )
             }
             IconButton(
-                onClick = onOpenQuiz,
-                modifier = Modifier.testTag("reader_skill_quiz_button")
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Psychology,
-                    contentDescription = "Open Reading Skill Quiz",
-                    tint = Color(0xFFF6BE3A)
-                )
-            }
-            if (!isGuidedMode) {
-                IconButton(
-                    onClick = onToggleMode,
-                    modifier = Modifier.testTag("reader_mode_toggle")
-                ) {
-                    Icon(
-                        imageVector = if (isVerticalMode) Icons.Filled.SwapHoriz else Icons.Filled.SwapVert,
-                        contentDescription = if (isVerticalMode) "Switch to Paged Mode" else "Switch to Strip Mode",
-                        tint = Color.White
-                    )
-                }
-            }
-            IconButton(
                 onClick = onToggleBookmark,
                 modifier = Modifier.testTag("reader_bookmark_button")
             ) {
@@ -196,6 +177,8 @@ fun ReaderBottomHud(
     brightness: Float,
     timerText: String,
     pagesVisitedCount: Int,
+    onToggleMode: () -> Unit,
+    onOpenQuiz: () -> Unit,
     onSelectIssue: (ComicIssue) -> Unit,
     onSelectTransition: (PageTransitionStyle) -> Unit,
     onSelectSpeechRate: (Float) -> Unit,
@@ -228,13 +211,14 @@ fun ReaderBottomHud(
                         isBookmarked = bookmarkedPages.contains(idx),
                         onClick = { onJumpToPage(idx) },
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .height(58.dp)
                             .testTag("reader_thumb_$idx")
                     )
                 }
             }
 
-            // Issue Switcher + Swipe Transition Style + Voice Speed Chips
+            // Reader Mode, Quiz, Swipe Transition Style, Issue Switcher & Voice Speed Chips
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -242,6 +226,48 @@ fun ReaderBottomHud(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                FilterChip(
+                    selected = false,
+                    onClick = onOpenQuiz,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Psychology,
+                            contentDescription = null,
+                            tint = Color(0xFFF6BE3A),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    label = { Text("Skill Quiz", fontSize = 11.sp) },
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("reader_skill_quiz_button"),
+                    colors = FilterChipDefaults.filterChipColors(
+                        labelColor = Color(0xFFF6BE3A)
+                    )
+                )
+                if (!isGuidedMode) {
+                    FilterChip(
+                        selected = isVerticalMode,
+                        onClick = onToggleMode,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (isVerticalMode) Icons.Filled.SwapHoriz else Icons.Filled.SwapVert,
+                                contentDescription = null,
+                                tint = if (isVerticalMode) Color.White else Color(0xFFD5D2DC),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        label = { Text(if (isVerticalMode) "Strip" else "Paged", fontSize = 11.sp) },
+                        modifier = Modifier
+                            .height(48.dp)
+                            .testTag("reader_mode_toggle"),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFF474252),
+                            selectedLabelColor = Color.White,
+                            labelColor = Color(0xFFD5D2DC)
+                        )
+                    )
+                }
                 if (!isVerticalMode && !isGuidedMode) {
                     PageTransitionStyle.entries.forEach { style ->
                         FilterChip(
@@ -385,16 +411,16 @@ fun GuidedReadingPill(
     Surface(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 10.dp, vertical = 14.dp)
+            .widthIn(max = 396.dp),
         shape = RoundedCornerShape(32.dp),
         color = ReaderHudSurface,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
         shadowElevation = 10.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
                 onClick = onPrevPanel,
@@ -410,21 +436,23 @@ fun GuidedReadingPill(
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(horizontal = 6.dp)
+                modifier = Modifier.padding(horizontal = 4.dp)
             ) {
                 Text(
                     text = "GUIDED • P${pageIndex + 1}/$pageCount",
                     fontFamily = JetBrainsMonoFamily,
                     fontSize = 8.sp,
                     color = ComicVermilion,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
                 )
                 Text(
-                    text = "PANEL ${panelIndex + 1} OF $panelCount",
+                    text = "PANEL ${panelIndex + 1}/$panelCount",
                     fontFamily = JetBrainsMonoFamily,
                     fontSize = 11.sp,
                     color = Color.White,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

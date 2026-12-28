@@ -179,7 +179,7 @@ fun ComicReaderScreen(
     fun speakCurrentTarget() {
         if (!ttsReady) return
         val script = if (isGuidedMode) {
-            extractPanelNarration(currentPage.panels[safePanelIdx])
+            currentPage.panels.getOrNull(safePanelIdx)?.let(::extractPanelNarration).orEmpty()
         } else {
             extractPageNarration(currentPage)
         }
@@ -283,7 +283,8 @@ fun ComicReaderScreen(
     // Smart Auto-Play Guided Reading pacing based on word count inside active panel
     LaunchedEffect(isGuidedMode, isAutoPlaying, currentPageIndex, safePanelIdx) {
         if (isGuidedMode && isAutoPlaying) {
-            val words = countWords(extractPanelNarration(currentPage.panels[safePanelIdx]))
+            val words = currentPage.panels.getOrNull(safePanelIdx)
+                ?.let { countWords(extractPanelNarration(it)) } ?: 0
             val delayMs = (3200L + words * 190L).coerceIn(3600L, 7800L)
             delay(delayMs)
             stepToNextPanel()
@@ -516,18 +517,16 @@ fun ComicReaderScreen(
                                 coverResId = comic.coverResId,
                                 showHalftone = uiState.preferences.showHalftoneTexture,
                                 activePanelIndex = if (isGuidedMode && idx == currentPageIndex) safePanelIdx else null,
-                                onPanelTap = { panelIdx ->
-                                    if (idx == currentPageIndex) {
-                                        if (isGuidedMode && panelIdx == safePanelIdx) {
-                                            stepToNextPanel()
-                                        } else {
+                                onPanelTap = if (!isGuidedMode) {
+                                    { panelIdx ->
+                                        if (idx == currentPageIndex) {
                                             activePanelIndex = panelIdx
                                             isGuidedMode = true
                                             showHud = false
                                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         }
                                     }
-                                },
+                                } else null,
                                 modifier = Modifier.widthIn(max = 580.dp)
                             )
                         }
@@ -583,7 +582,6 @@ fun ComicReaderScreen(
                     timerText = timerText,
                     isSpeaking = isSpeaking,
                     isGuidedMode = isGuidedMode,
-                    isVerticalMode = isVerticalMode,
                     isBookmarked = isBookmarked,
                     onBack = {
                         finishAndLogSession()
@@ -597,10 +595,6 @@ fun ComicReaderScreen(
                             speakCurrentTarget()
                         }
                     },
-                    onOpenQuiz = {
-                        finishAndLogSession()
-                        onOpenSkillQuiz(comic.id)
-                    },
                     onToggleGuided = {
                         if (isGuidedMode) {
                             isGuidedMode = false
@@ -613,7 +607,6 @@ fun ComicReaderScreen(
                         }
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     },
-                    onToggleMode = { isVerticalMode = !isVerticalMode },
                     onToggleBookmark = {
                         onToggleBookmark(
                             issue.issueId,
@@ -669,9 +662,15 @@ fun ComicReaderScreen(
                     brightness = uiState.preferences.readerBrightness,
                     timerText = timerText,
                     pagesVisitedCount = pagesVisited.size,
+                    onToggleMode = { isVerticalMode = !isVerticalMode },
+                    onOpenQuiz = {
+                        finishAndLogSession()
+                        onOpenSkillQuiz(comic.id)
+                    },
                     onSelectIssue = { item ->
                         activeIssueId = item.issueId
                         activePanelIndex = 0
+                        pagesVisited = setOf(0)
                         coroutineScope.launch {
                             pagerState.scrollToPage(0)
                             listState.scrollToItem(0)
