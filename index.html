@@ -3,149 +3,83 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="InkPanel is a free digital comic store and immersive reader for Android."
-    />
-    <title>InkPanel - Read comics differently</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23171813'/%3E%3Ctext x='32' y='39' fill='%23d8ff3e' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle'%3EIP%3C/text%3E%3C/svg%3E"
-    />
+    <meta name="theme-color" content="#171813" />
+    <meta name="description" content="InkPanel digital comic store and reader" />
+    <title>InkPanel</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23171813'/%3E%3Ctext x='32' y='40' fill='%23d8ff3e' font-family='Arial' font-size='22' font-weight='700' text-anchor='middle'%3EIP%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="nav">
-      <a class="brand" href="#" aria-label="InkPanel home">
-        <span class="brand-mark">IP</span>
-        <span>INKPANEL</span>
-      </a>
-      <a class="nav-link" href="#features">Features</a>
-      <a class="github-button" href="https://github.com/ky437217-oss/InkPanel">
-        View on GitHub
-      </a>
-    </header>
-
-    <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">ANDROID COMIC EXPERIENCE</p>
-          <h1>Every panel.<br /><em>Every story.</em></h1>
-          <p class="lede">
-            A free digital comic store and immersive reader built for focused,
-            comfortable reading.
-          </p>
-          <div class="actions">
-            <a class="primary-button" href="#library">Explore the app</a>
-            <a class="text-button" href="#features">See features <span>↓</span></a>
-          </div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <button class="brand" data-route="discover" aria-label="InkPanel home">
+          <span class="brand-mark">IP</span>
+          <span>INKPANEL</span>
+        </button>
+        <nav class="nav-list" aria-label="Primary navigation">
+          <button class="nav-item active" data-route="discover"><span>⌂</span><b>Discover</b></button>
+          <button class="nav-item" data-route="catalog"><span>◫</span><b>Catalog</b></button>
+          <button class="nav-item" data-route="library"><span>▣</span><b>Library</b><em id="library-count">0</em></button>
+          <button class="nav-item" data-route="bag"><span>◇</span><b>Bag</b><em id="bag-count">0</em></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <button class="nav-item" data-route="profile"><span>◉</span><b>Profile</b></button>
         </div>
+      </aside>
 
-        <div class="phone-stage" aria-label="InkPanel app preview">
-          <div class="glow"></div>
-          <div class="phone">
-            <div class="phone-bar">
-              <span>9:41</span>
-              <span class="phone-status">●</span>
-            </div>
-            <div class="phone-screen">
-              <div class="reader-header">
-                <span>‹</span>
-                <span>Neon Noir</span>
-                <span>•••</span>
-              </div>
-              <img
-                src="./app/src/main/res/drawable/img_comic_neon_noir_1798449834445.jpg"
-                alt="Neon Noir comic preview"
-              />
-              <div class="reader-controls">
-                <span>‹</span>
-                <strong>Panel 3 of 8</strong>
-                <span>›</span>
-              </div>
-            </div>
-          </div>
-        </div>
+      <main class="main">
+        <header class="topbar">
+          <button class="mobile-brand" data-route="discover" aria-label="InkPanel home">IP</button>
+          <label class="search">
+            <span>⌕</span>
+            <input id="search-input" type="search" placeholder="Search comics, creators, genres" autocomplete="off" />
+          </label>
+          <button class="bag-button" data-route="bag" aria-label="Open bag">
+            <span>Bag</span>
+            <b id="top-bag-count">0</b>
+          </button>
+        </header>
+        <div id="app"></div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="modal" hidden>
+      <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+        <div id="detail-content"></div>
       </section>
+    </div>
 
-      <section class="library" id="library">
-        <div class="section-heading">
-          <p class="eyebrow">DISCOVER</p>
-          <h2>Your next great story</h2>
+    <div class="reader" id="reader" hidden>
+      <header class="reader-top">
+        <button id="reader-close" aria-label="Close reader">← <span>Back</span></button>
+        <div>
+          <p id="reader-issue">Issue</p>
+          <h2 id="reader-title">Title</h2>
         </div>
-        <div class="comic-grid">
-          <article class="comic-card">
-            <img
-              src="./app/src/main/res/drawable/img_comic_neon_noir_1798449834445.jpg"
-              alt="Neon Noir"
-            />
-            <p>NOIR / VOL. 01</p>
-            <h3>Neon Noir</h3>
-          </article>
-          <article class="comic-card">
-            <img
-              src="./app/src/main/res/drawable/img_comic_solstice_1798449834570.jpg"
-              alt="Solstice"
-            />
-            <p>FANTASY / VOL. 01</p>
-            <h3>Solstice</h3>
-          </article>
-          <article class="comic-card">
-            <img
-              src="./app/src/main/res/drawable/img_comic_iron_ronin_1798449834764.jpg"
-              alt="Iron Ronin"
-            />
-            <p>ACTION / VOL. 01</p>
-            <h3>Iron Ronin</h3>
-          </article>
-          <article class="comic-card">
-            <img
-              src="./app/src/main/res/drawable/img_comic_starbound_1798449834116.jpg"
-              alt="Starbound"
-            />
-            <p>SCI-FI / VOL. 01</p>
-            <h3>Starbound</h3>
-          </article>
-        </div>
-      </section>
+        <button id="reader-settings" aria-label="Reader settings">Aa</button>
+      </header>
+      <div class="reader-canvas" id="reader-canvas">
+        <button class="reader-arrow left" id="prev-page" aria-label="Previous page">‹</button>
+        <article class="comic-page" id="comic-page"></article>
+        <button class="reader-arrow right" id="next-page" aria-label="Next page">›</button>
+      </div>
+      <footer class="reader-bottom">
+        <button id="reader-bookmark" aria-label="Bookmark page">☆</button>
+        <input id="page-slider" type="range" min="1" max="6" value="1" />
+        <span id="page-label">1 / 6</span>
+      </footer>
+    </div>
 
-      <section class="features" id="features">
-        <div class="section-heading">
-          <p class="eyebrow">BUILT FOR READING</p>
-          <h2>More than a comic viewer</h2>
-        </div>
-        <div class="feature-grid">
-          <article>
-            <span>01</span>
-            <h3>Panel-by-panel</h3>
-            <p>Tap to zoom into any panel and move through the story at your pace.</p>
-          </article>
-          <article>
-            <span>02</span>
-            <h3>Read your way</h3>
-            <p>Switch between immersive curl, depth, and slide page transitions.</p>
-          </article>
-          <article>
-            <span>03</span>
-            <h3>Stay focused</h3>
-            <p>Use read-aloud, brightness dimming, bookmarks, and vertical strip mode.</p>
-          </article>
-          <article>
-            <span>04</span>
-            <h3>Grow as a reader</h3>
-            <p>Track goals, WPM, vocabulary, achievements, and reading progress.</p>
-          </article>
-        </div>
-      </section>
-    </main>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="active" data-route="discover"><span>⌂</span><b>Discover</b></button>
+      <button data-route="catalog"><span>◫</span><b>Catalog</b></button>
+      <button data-route="library"><span>▣</span><b>Library</b></button>
+      <button data-route="bag"><span>◇</span><b>Bag</b></button>
+      <button data-route="profile"><span>◉</span><b>Profile</b></button>
+    </nav>
 
-    <footer>
-      <a class="brand" href="#">
-        <span class="brand-mark">IP</span>
-        <span>INKPANEL</span>
-      </a>
-      <p>Free comics. Better reading.</p>
-      <a href="https://github.com/ky437217-oss/InkPanel">GitHub</a>
-    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
   </body>
 </html>

@@ -28,7 +28,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site/app/src/main/res/drawable
-          cp index.html styles.css _site/
+          cp index.html styles.css app.js _site/
           cp app/src/main/res/drawable/img_comic_*.jpg _site/app/src/main/res/drawable/
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
