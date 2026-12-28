@@ -1,0 +1,6 @@
+{
+  "name": "InkPanel",
+  "description": "Realistic online store for free digital e-comics and graphic novels with instant claiming, digital receipts, library management, and an interactive multi-panel comic reader.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
