@@ -1,5 +1,7 @@
 # InkPanel
 
+**Public showcase:** https://ky437217-oss.github.io/InkPanel/
+
 A free digital e-comic book store and interactive reader built with **Kotlin** and **Jetpack Compose (Material 3)** for Android.
 
 ## Features
